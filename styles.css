@@ -40,6 +40,8 @@
 html {
     scroll-behavior: smooth;
     font-size: 16px;
+    overflow-x: clip;
+    max-width: 100%;
 }
 
 section[id],
@@ -54,7 +56,8 @@ body {
     color: var(--text);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
     position: relative;
     background-image:
         radial-gradient(ellipse 70% 40% at 50% 0%, rgba(124, 58, 237, 0.18), transparent 70%),
@@ -164,6 +167,7 @@ button {
     font-weight: 800;
     letter-spacing: -0.02em;
     color: #ffffff;
+    white-space: nowrap;
 }
 
 .brand-badge {
@@ -175,6 +179,7 @@ button {
     background: var(--purple-soft);
     border: 1px solid var(--border-purple);
     color: var(--purple-light);
+    white-space: nowrap;
 }
 
 .nav-links {
@@ -503,6 +508,7 @@ button {
     position: relative;
     padding: 70px 0 80px 0;
     z-index: 1;
+    overflow: hidden;
 }
 
 .hero-container {
@@ -3600,14 +3606,32 @@ button {
         grid-template-columns: 1fr;
     }
     .simulator-sidebar {
+        width: 100%;
+        max-height: none;
         border-right: none;
         border-bottom: 1px solid var(--border);
         flex-direction: row;
+        flex-wrap: nowrap;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding: 10px 12px;
+    }
+    .simulator-sidebar::-webkit-scrollbar {
+        display: none;
+    }
+    .simulator-sidebar-label {
+        display: none;
     }
     .sim-tab-btn {
+        flex: 0 0 auto;
         width: auto;
         white-space: nowrap;
+    }
+    .simulator-stage {
+        min-width: 0;
+        padding: 18px 16px;
     }
     .sim-ease-grid,
     .sim-captions-demo,
@@ -3647,13 +3671,149 @@ button {
 }
 
 @media (max-width: 640px) {
+    .container {
+        padding: 0 16px;
+    }
+    .nav-inner {
+        height: 62px;
+        gap: 8px;
+    }
+    .brand-link {
+        min-width: 0;
+    }
+    .brand-name {
+        font-size: 14.5px;
+    }
+    .brand-badge {
+        display: inline-block;
+        font-size: 9px;
+        padding: 1px 5px;
+    }
+    .nav-btn-buy {
+        padding: 7px 11px;
+        font-size: 12px;
+    }
+    .hero {
+        padding: 40px 0 56px 0;
+    }
+    .hero-content {
+        margin-bottom: 34px;
+    }
+    .hero-pill {
+        max-width: 100%;
+        font-size: 11.5px;
+        padding: 6px 12px;
+        line-height: 1.4;
+        text-align: left;
+    }
     .hero-title {
-        font-size: 32px;
+        font-size: clamp(28px, 8vw, 36px);
+    }
+    .hero-subtitle {
+        font-size: 15px;
+    }
+    .hero-downloads {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+    }
+    .hero-downloads .btn-lg {
+        width: 100%;
+        justify-content: center;
+    }
+    .hero-meta-notes {
+        gap: 8px 14px;
+        font-size: 11.5px;
+    }
+    .simulator-frame {
+        border-radius: 14px;
+    }
+    .simulator-topbar {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        padding: 10px 14px;
+    }
+    .simulator-dots {
+        display: none;
+    }
+    .simulator-title {
+        font-size: 11.5px;
+    }
+    .simulator-status {
+        font-size: 10.5px;
+    }
+    .sim-panel-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .sim-moves-tray,
+    .sim-cap-meta-row,
+    .sim-lib-assets-grid,
+    .sim-org-bins-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .sim-lib-toolbar,
+    .sim-prompt-box,
+    .sim-dl-url-row,
+    .sim-dl-trim-row,
+    .sim-silence-controls,
+    .sim-png-controls,
+    .sim-stems-footer,
+    .sim-org-actions,
+    .sim-lib-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .sim-lib-search-box {
+        min-width: 0;
+        width: 100%;
+    }
+    .sim-map-telemetry {
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        padding: 6px 10px;
+    }
+    .section {
+        padding: 56px 0;
+    }
+    .bento-filter-pills {
+        gap: 6px;
+    }
+    .bento-filter-btn {
+        font-size: 12px;
+        padding: 7px 12px;
     }
     .bento-card,
     .bento-hero-ease,
     .bento-hero-captions {
         grid-column: span 12 !important;
+        padding: 20px;
+    }
+    .comparison-card {
+        min-width: 0;
+        width: 100%;
+    }
+    .comp-col {
+        padding: 24px 18px;
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+    .comp-head h3 {
+        font-size: 20px;
+    }
+    .comp-price .bdt {
+        font-size: 22px;
+    }
+    .comp-price .usd {
+        font-size: 15px;
+    }
+    .price-card {
+        padding: 24px 18px;
+    }
+    .price-big {
+        font-size: 36px;
     }
     .form-row-2 {
         grid-template-columns: 1fr;
@@ -3661,14 +3821,57 @@ button {
     .lookup-form {
         flex-direction: column;
     }
+    .lookup-form .btn {
+        width: 100%;
+    }
+    .issued-key-box {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 10px;
+    }
+    .modal-backdrop {
+        padding: 12px;
+    }
+    .modal-card {
+        padding: 20px 16px;
+        border-radius: 16px;
+        max-height: 92vh;
+    }
+    .modal-billing-selector {
+        flex-direction: column;
+    }
+    .modal-tabs {
+        flex-wrap: wrap;
+    }
+    .pay-number-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .footer {
+        padding: 48px 0 84px 0;
+    }
     .footer-top-grid {
         grid-template-columns: 1fr;
     }
     .footer-brand-col {
         grid-column: span 1;
     }
-    .brand-badge {
+    .toast {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        text-align: center;
+    }
+}
+
+@media (max-width: 440px) {
+    .navbar .brand-badge {
         display: none;
+    }
+    .nav-btn-buy {
+        padding: 6px 10px;
+        font-size: 11.5px;
     }
 }
 
@@ -4041,6 +4244,7 @@ button {
 .changelog-badge-row {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 8px;
 }
@@ -4052,6 +4256,7 @@ button {
     border-radius: 9999px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    white-space: nowrap;
 }
 
 .changelog-pill.new {

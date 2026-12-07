@@ -49,14 +49,14 @@
         }
     }
 
-    async function sbFetch(method, endpoint, bodyObj) {
+    async function sbFetch(method, endpoint, bodyObj, preferHeader) {
         const opts = {
             method: method,
             headers: {
                 "apikey": SUPABASE_ANON_KEY,
                 "Authorization": "Bearer " + SUPABASE_ANON_KEY,
                 "Content-Type": "application/json",
-                "Prefer": "return=representation"
+                "Prefer": preferHeader || "return=representation"
             }
         };
         if (bodyObj !== undefined) {
@@ -1447,14 +1447,37 @@
         }
 
         try {
+            // 1. Secure exact-match RPC lookup (prevents table enumeration)
+            try {
+                const rpcRes = await sbFetch("POST", "/rest/v1/rpc/lookup_website_license_or_order", { p_query: q });
+                if (rpcRes && typeof rpcRes === "object") {
+                    if (rpcRes.found && rpcRes.kind === "license" && rpcRes.record && rpcRes.record.license_key) {
+                        renderLookupLicense(rpcRes.record, q);
+                        return;
+                    }
+                    if (rpcRes.found && rpcRes.kind === "order" && rpcRes.record) {
+                        renderLookupOrder(rpcRes.record, q);
+                        return;
+                    }
+                    if (rpcRes.found === false) {
+                        renderLookupOrder(null, q);
+                        return;
+                    }
+                }
+            } catch (rpcErr) {
+                // Fallback to legacy REST SELECT only if RPC has not been created yet
+                if (!/404|PGRST202|Could not find the function/i.test(rpcErr && rpcErr.message ? rpcErr.message : "")) {
+                    throw rpcErr;
+                }
+            }
+
             const safeVal = encodeURIComponent(q.replace(/[(),]/g, ""));
 
-            // 1. Search licenses table first (Active Pro/Trial licenses live here)
+            // 2. Fallback: Search licenses table
             const licEndpoint = `/rest/v1/licenses?or=(customer_email.ilike.${safeVal},license_key.ilike.${safeVal})&order=created_at.desc&limit=5`;
             const licRows = await sbFetch("GET", licEndpoint);
 
             if (Array.isArray(licRows) && licRows.length > 0) {
-                // Prioritize Pro active license if multiple found
                 const bestLic = licRows.find(l => (l.plan === "pro" || !l.is_trial) && l.status === "active") ||
                                 licRows.find(l => l.status === "active") ||
                                 licRows[0];
@@ -1464,7 +1487,7 @@
                 }
             }
 
-            // 2. Search orders table (Pending/Approved order submissions live here)
+            // 3. Fallback: Search orders table
             const orderEndpoint = `/rest/v1/orders?or=(customer_email.ilike.${safeVal},trx_id.ilike.${safeVal})&order=created_at.desc&limit=1`;
             const orderRows = await sbFetch("GET", orderEndpoint);
             const order = Array.isArray(orderRows) && orderRows[0] ? orderRows[0] : null;
@@ -1772,7 +1795,7 @@
                         order_type: isRenewal ? "renewal" : "new",
                         existing_license_key: existingKey || null,
                         status: "pending"
-                    });
+                    }, "return=minimal");
                     bdForm.reset();
                     if (bdRenewalWrap) bdRenewalWrap.style.display = "none";
                     handleSuccessOrder(trxId, email);
@@ -1837,7 +1860,7 @@
                         order_type: isRenewal ? "renewal" : "new",
                         existing_license_key: existingKey || null,
                         status: "pending"
-                    });
+                    }, "return=minimal");
                     intlForm.reset();
                     if (intlRenewalWrap) intlRenewalWrap.style.display = "none";
                     handleSuccessOrder(ref, email);
